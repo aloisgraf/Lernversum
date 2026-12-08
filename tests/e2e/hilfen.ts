@@ -2,7 +2,7 @@ import { expect, type Browser, type Page } from "@playwright/test";
 
 // Passwörter aus playwright.config.ts (nur Testserver).
 export const ADMIN = { username: "admin", password: "e2e-nur-test-admin" };
-export const USER = { username: "testuser", password: "e2e-nur-test-benutzer" };
+export const USER = { username: "user", password: "e2e-nur-test-benutzer" };
 export const SPIEL_URL = "/spiele/wald-wesen-fuettern";
 
 export async function login(page: Page, user: { username: string; password: string }) {
@@ -58,7 +58,7 @@ export async function weltAdresse(browser: Browser, kategorie: string): Promise<
   return adresse;
 }
 
-// Sorgt dafür, dass `testuser` das Spiel spielen darf (Server-Speicher ist für alle Tests gleich).
+// Sorgt dafür, dass `user` das Spiel spielen darf (Server-Speicher ist für alle Tests gleich).
 export async function testuserDarfSpielen(browser: Browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -70,7 +70,7 @@ export async function testuserDarfSpielen(browser: Browser) {
     const adminPage = await admin.newPage();
     await login(adminPage, ADMIN);
     await expect(adminPage).toHaveURL(/\/admin$/);
-    await oeffneKind(adminPage, "testuser");
+    await oeffneKind(adminPage, "user");
     await gibStufeFrei(adminPage, "Rechtschreibung mittel");
     await admin.close();
   }

@@ -121,11 +121,11 @@ describe("Kinder mit Erstpasswort", () => {
   it("Anmeldung nur mit richtigem Passwort; unbekannte Namen und Testkonto scheitern", () => {
     const { store, holder } = setup();
     const child = store.addChild(holder.id, "sternchen", PW, NOW);
-    store.addTestkonto(holder.id, "testuser", NOW);
+    store.addTestkonto(holder.id, "user", NOW);
     expect(store.verifyLogin("sternchen", PW)?.id).toBe(child.id);
     expect(store.verifyLogin("sternchen", "falsch-falsch")).toBeNull();
     expect(store.verifyLogin("gibtsnicht", PW)).toBeNull();
-    expect(store.verifyLogin("testuser", "")).toBeNull();
+    expect(store.verifyLogin("user", "")).toBeNull();
   });
 
   it("Passwortwechsel: altes Passwort nötig, neues muss anders und stark sein", () => {
@@ -148,7 +148,7 @@ describe("Kinder mit Erstpasswort", () => {
     store.changePassword(child.id, PW, "ganz neues pw");
     store.resetPassword(child.id, "noch-ein-start");
     expect(child.mustChangePassword).toBe(true);
-    const test = store.addTestkonto(holder.id, "testuser", NOW);
+    const test = store.addTestkonto(holder.id, "user", NOW);
     expect(() => store.resetPassword(test.id, "noch-ein-start")).toThrow(DemoAdminError);
   });
 });
@@ -346,7 +346,7 @@ describe("Beispieldaten", () => {
   it("legt das Testkonto ohne Lernpaket an", () => {
     const store = new DemoAdminStore([GAME]);
     seedStore(store, NOW, GAME);
-    const test = store.childByUsername("testuser");
+    const test = store.childByUsername("user");
     expect(test?.testkonto).toBe(true);
     expect(store.canPlay(test!.id, GAME, NOW)).toBeNull();
   });

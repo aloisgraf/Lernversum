@@ -94,7 +94,7 @@ export async function requireRole(role: DemoRole): Promise<DemoSession> {
 function kindZurSitzung(session: DemoSession): Child | null | undefined {
   const child = adminStore().childByUsername(session.username);
   if (child) return child;
-  const istDemoKonto = demoAuthConfig().enabled && session.username === "testuser";
+  const istDemoKonto = demoAuthConfig().enabled && session.username === "user";
   return istDemoKonto ? undefined : null;
 }
 

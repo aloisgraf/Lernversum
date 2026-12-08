@@ -9,35 +9,31 @@ export type DemoRole = "admin" | "user";
 export type DemoUser = { username: string; role: DemoRole; password: string };
 
 // Gründe, warum der Login aus ist. Enthalten nie Werte, nur welche Bedingung fehlt.
-export type DisabledReason =
-  "DEMO_LOGIN_NICHT_ON" | "ADMIN_PASSWORT_ZU_KURZ" | "USER_PASSWORT_ZU_KURZ" | "PASSWOERTER_GLEICH";
+export type DisabledReason = "DEMO_LOGIN_NICHT_ON" | "ADMIN_PASSWORT_FEHLT" | "USER_PASSWORT_FEHLT";
 
 export type DemoAuthConfig =
   | { enabled: false; reasons: readonly DisabledReason[] }
   | { enabled: true; users: readonly DemoUser[] };
 
-export const MIN_PASSWORD_LENGTH = 12;
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
-// Eingeschaltet nur mit DEMO_LOGIN=on und zwei ausreichend langen Passwörtern aus der
-// Server-Umgebung. Fehlt etwas, bleibt der Login aus (sicherer Standard).
+// Eingeschaltet nur mit DEMO_LOGIN=on und zwei gesetzten Passwörtern aus der Server-Umgebung.
+// Auf Wunsch von Alois (D-029) ohne Passwortregeln: beliebige Länge, beide dürfen gleich sein.
+// Leere Passwörter bleiben verboten, sonst käme jeder ohne Passwort hinein (sicherer Standard).
 export function parseDemoAuthConfig(env: Record<string, string | undefined>): DemoAuthConfig {
   // Leerzeichen am Rand entfernen: Sie entstehen leicht beim Kopieren in die Servereinstellungen.
   const adminPassword = (env.DEMO_ADMIN_PASSWORD ?? "").trim();
   const userPassword = (env.DEMO_USER_PASSWORD ?? "").trim();
   const reasons: DisabledReason[] = [];
   if ((env.DEMO_LOGIN ?? "").trim().toLowerCase() !== "on") reasons.push("DEMO_LOGIN_NICHT_ON");
-  if (adminPassword.length < MIN_PASSWORD_LENGTH) reasons.push("ADMIN_PASSWORT_ZU_KURZ");
-  if (userPassword.length < MIN_PASSWORD_LENGTH) reasons.push("USER_PASSWORT_ZU_KURZ");
-  if (adminPassword.length > 0 && adminPassword === userPassword) {
-    reasons.push("PASSWOERTER_GLEICH");
-  }
+  if (adminPassword.length === 0) reasons.push("ADMIN_PASSWORT_FEHLT");
+  if (userPassword.length === 0) reasons.push("USER_PASSWORT_FEHLT");
   if (reasons.length > 0) return { enabled: false, reasons };
   return {
     enabled: true,
     users: [
       { username: "admin", role: "admin", password: adminPassword },
-      { username: "testuser", role: "user", password: userPassword },
+      { username: "user", role: "user", password: userPassword },
     ],
   };
 }

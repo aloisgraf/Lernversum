@@ -24,7 +24,7 @@ test("ohne Anmeldung führen Admin- und Benutzerbereich zur Anmeldung", async ({
 });
 
 test("falsches Passwort wird abgelehnt", async ({ page }) => {
-  await login(page, { username: "testuser", password: "falsches-passwort" });
+  await login(page, { username: "user", password: "falsches-passwort" });
   await expect(page.getByText("Benutzername oder Passwort stimmt nicht.")).toBeVisible();
   await page.goto("/bereich");
   await expect(page).toHaveURL(/\/login$/);
@@ -33,7 +33,7 @@ test("falsches Passwort wird abgelehnt", async ({ page }) => {
 test("Benutzer sieht seinen Bereich, aber nicht den Adminbereich", async ({ page }) => {
   await login(page, USER);
   await expect(page).toHaveURL(/\/bereich$/);
-  await expect(page.getByRole("heading", { name: "Hallo, testuser!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hallo, user!" })).toBeVisible();
   const response = await page.goto("/admin");
   expect(response?.status()).toBe(404);
 });
@@ -341,7 +341,7 @@ test("Kind wählt Spitzname und Avatar; ungültiger Spitzname wird abgelehnt", a
   await expect(page).toHaveURL(/\/bereich$/);
   await page.getByRole("link", { name: "Mein Lernonaut" }).click();
   await expect(page.getByRole("heading", { name: "Mein Profil" })).toBeVisible();
-  await expect(page.getByText("testuser", { exact: true })).toBeVisible();
+  await expect(page.getByText("user", { exact: true })).toBeVisible();
 
   await page.getByLabel("Mein Spitzname").fill("Mia123");
   await page.getByRole("button", { name: "Speichern" }).click();

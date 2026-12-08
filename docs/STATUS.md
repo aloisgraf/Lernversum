@@ -1,8 +1,11 @@
 # Projektstand
 
-**Zuletzt aktualisiert:** 2026-10-26
+**Zuletzt aktualisiert:** 2026-12-08
 
 ## Stand
+
+- Demo-Login vereinfacht (D-029): Konten `admin` und `user`, keine Passwortregeln mehr.
+  Lokal geprüft: Lint, Typen, Format, 86 Unit-Tests, Build, 43 End-to-End-Tests (38 übersprungen).
 
 - Phase 1 (Architekturplanung) als Entwurf fertig; E-8 und E-14 offen.
 - Phase 2a (technisches Grundgerüst) umgesetzt und mit Freigabe committed. Noch keine

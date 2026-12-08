@@ -49,7 +49,7 @@ export default async function AdminPage() {
         <Tabelle label="Testkonten" spalten={["Benutzername", "Rolle", "Gerade angemeldet"]}>
           {[
             { name: "admin", rolle: "Admin" },
-            { name: "testuser", rolle: "Benutzer" },
+            { name: "user", rolle: "Benutzer" },
           ].map((konto) => (
             <tr key={konto.name}>
               <td className="font-bold">{konto.name}</td>

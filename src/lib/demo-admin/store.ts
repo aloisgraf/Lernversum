@@ -49,7 +49,7 @@ export const STUFEN = ["einfach", "mittel", "schwer"] as const;
 export type Stufe = (typeof STUFEN)[number];
 
 // Kind mit vom Admin frei gewähltem Benutzernamen und Erstpasswort (Plan „Admin-Aufbau“).
-// Das Testkonto `testuser` meldet sich über den Demo-Login an und hat darum keinen Hash.
+// Das Testkonto `user` meldet sich über den Demo-Login an und hat darum keinen Hash.
 export type Child = {
   id: string;
   holderId: string;
@@ -590,5 +590,5 @@ export function seedStore(store: DemoAdminStore, now: Date, gameSlug: string | u
     type: "lehrkraft",
   });
   store.assignLicense(holder.id, "schule-20", 12, isoDay(now));
-  store.addTestkonto(holder.id, "testuser", now);
+  store.addTestkonto(holder.id, "user", now);
 }

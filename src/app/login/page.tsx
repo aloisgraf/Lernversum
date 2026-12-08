@@ -8,9 +8,8 @@ import { loginAction } from "./actions";
 
 const reasonText: Record<DisabledReason, string> = {
   DEMO_LOGIN_NICHT_ON: "DEMO_LOGIN ist nicht auf „on“ gesetzt.",
-  ADMIN_PASSWORT_ZU_KURZ: "DEMO_ADMIN_PASSWORD fehlt oder hat weniger als 12 Zeichen.",
-  USER_PASSWORT_ZU_KURZ: "DEMO_USER_PASSWORD fehlt oder hat weniger als 12 Zeichen.",
-  PASSWOERTER_GLEICH: "DEMO_ADMIN_PASSWORD und DEMO_USER_PASSWORD sind gleich.",
+  ADMIN_PASSWORT_FEHLT: "DEMO_ADMIN_PASSWORD fehlt.",
+  USER_PASSWORT_FEHLT: "DEMO_USER_PASSWORD fehlt.",
 };
 
 export const metadata: Metadata = { title: "Anmelden · Lernversum" };

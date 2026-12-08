@@ -206,7 +206,7 @@ Punkt für Punkt bestätigt. Umgesetzt im Prototyp (Daten nur im Speicher):
 - Spielrunden ohne Geräte- oder Ortsdaten; einzelne Runden 12 Monate, danach nur eine
   Zusammenfassung je Paket.
 - Die öffentliche Spieleseite ist entfernt; Spiele öffnen nur angemeldete Kinder mit gültiger
-  Freigabe (serverseitig geprüft). Zum Testen bekommt `testuser` Lernpakete wie ein Kind.
+  Freigabe (serverseitig geprüft). Zum Testen bekommt `user` (früher `testuser`, D-029) Lernpakete wie ein Kind.
 - **Vorläufig, Rückfrage offen:** Wird einer freigegebenen Stufe später ein Spiel zugeordnet,
   erscheint es beim Kind automatisch (Stufen werden bei jeder Anfrage aufgelöst).
 
@@ -278,6 +278,17 @@ Spiele werden nicht als Dateien hochgeladen, sondern als geprüfte Module eingeb
 Kinder und bräuchte mindestens eine Sandbox auf eigener Adresse, eine strenge CSP und eine
 schmale Schnittstelle. Das ist vorerst nicht vorgesehen. Alois liefert Spiele als einzelne
 HTML-Datei (Prototyp) oder Beschreibung; daraus entsteht ein Modul.
+
+## D-029 Demo-Login ohne Passwortregeln, Konten `admin` und `user` — vorläufig (2026-12-08)
+
+Auf Wunsch von Alois (DEV): Das feste Testkonto heißt jetzt `user` statt `testuser`. Für
+`DEMO_ADMIN_PASSWORD` und `DEMO_USER_PASSWORD` gelten keine Regeln mehr (keine Mindestlänge,
+beide dürfen gleich sein). Die Rolle ergibt sich allein aus dem Benutzernamen. Weiterhin gilt:
+Login nur mit `DEMO_LOGIN=on`, leere Passwörter schalten ihn aus, Anmeldeschutz nach D-017.
+Restrisiko: Die DEV-Seite ist öffentlich erreichbar; ein kurzes Passwort ist trotz Anmeldeschutz
+leichter zu erraten. Deshalb weiterhin nur Testdaten. Gilt nur für den Demo-Login; die echte
+Anmeldung (Phase 2b) bekommt wieder Passwortregeln. Die Regeln für Kinderkonten im Test-Admin
+bleiben unverändert.
 
 ## Ersetzt
 

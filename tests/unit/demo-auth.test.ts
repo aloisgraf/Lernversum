@@ -24,20 +24,34 @@ describe("parseDemoAuthConfig", () => {
     expect(parseDemoAuthConfig({ ...env, DEMO_LOGIN: "" }).enabled).toBe(false);
   });
 
-  it("bleibt aus bei zu kurzen oder gleichen Passwörtern", () => {
-    expect(parseDemoAuthConfig({ ...env, DEMO_USER_PASSWORD: "kurz" }).enabled).toBe(false);
-    expect(
-      parseDemoAuthConfig({ ...env, DEMO_USER_PASSWORD: env.DEMO_ADMIN_PASSWORD }).enabled,
-    ).toBe(false);
+  it("bleibt aus bei fehlenden oder leeren Passwörtern", () => {
+    expect(parseDemoAuthConfig({ ...env, DEMO_USER_PASSWORD: "" }).enabled).toBe(false);
+    expect(parseDemoAuthConfig({ ...env, DEMO_ADMIN_PASSWORD: "   " }).enabled).toBe(false);
+    expect(parseDemoAuthConfig({ DEMO_LOGIN: "on" }).enabled).toBe(false);
   });
 
   it("nennt die Gründe, ohne Werte preiszugeben", () => {
-    const config = parseDemoAuthConfig({ DEMO_LOGIN: "on", DEMO_ADMIN_PASSWORD: "kurz" });
+    const config = parseDemoAuthConfig({ DEMO_LOGIN: "off", DEMO_ADMIN_PASSWORD: "geheim" });
     expect(config).toEqual({
       enabled: false,
-      reasons: ["ADMIN_PASSWORT_ZU_KURZ", "USER_PASSWORT_ZU_KURZ"],
+      reasons: ["DEMO_LOGIN_NICHT_ON", "USER_PASSWORT_FEHLT"],
     });
-    expect(JSON.stringify(config)).not.toContain('kurz"');
+    expect(JSON.stringify(config)).not.toContain("geheim");
+  });
+
+  it("erlaubt kurze und gleiche Passwörter (D-029), Rolle kommt vom Benutzernamen", () => {
+    const gleich = parseDemoAuthConfig({
+      DEMO_LOGIN: "on",
+      DEMO_ADMIN_PASSWORD: "abc",
+      DEMO_USER_PASSWORD: "abc",
+    });
+    expect(gleich.enabled).toBe(true);
+    expect(findUser(gleich, "admin", "abc")?.role).toBe("admin");
+    expect(findUser(gleich, "user", "abc")?.role).toBe("user");
+    expect(findUser(gleich, "user", "abd")).toBeNull();
+    expect(findUser(gleich, "testuser", "abc")).toBeNull();
+    expect(findUser(gleich, "Admin", "abc")).toBeNull();
+    expect(findUser(gleich, "admin", "")).toBeNull();
   });
 
   it("toleriert Groß-/Kleinschreibung und Leerzeichen am Rand", () => {
@@ -59,13 +73,13 @@ describe("findUser", () => {
 
   it("erkennt richtige Zugangsdaten mit der passenden Rolle", () => {
     expect(findUser(config, "admin", env.DEMO_ADMIN_PASSWORD)?.role).toBe("admin");
-    expect(findUser(config, "testuser", env.DEMO_USER_PASSWORD)?.role).toBe("user");
+    expect(findUser(config, "user", env.DEMO_USER_PASSWORD)?.role).toBe("user");
   });
 
   it("lehnt falsches Passwort, fremdes Passwort und unbekannte Namen ab", () => {
     expect(findUser(config, "admin", "falsch")).toBeNull();
     expect(findUser(config, "admin", env.DEMO_USER_PASSWORD)).toBeNull();
-    expect(findUser(config, "testuser", env.DEMO_ADMIN_PASSWORD)).toBeNull();
+    expect(findUser(config, "user", env.DEMO_ADMIN_PASSWORD)).toBeNull();
     expect(findUser(config, "unbekannt", env.DEMO_ADMIN_PASSWORD)).toBeNull();
   });
 
@@ -128,7 +142,7 @@ describe("LoginThrottle", () => {
   it("setzt nach erfolgreicher Anmeldung zurück und trennt Benutzernamen", () => {
     const throttle = new LoginThrottle();
     for (let i = 0; i < FREE_ATTEMPTS; i += 1) throttle.recordFailure("admin", 0);
-    expect(throttle.waitMs("testuser", 0)).toBe(0);
+    expect(throttle.waitMs("user", 0)).toBe(0);
     throttle.recordSuccess("admin");
     expect(throttle.waitMs("admin", 0)).toBe(0);
   });
